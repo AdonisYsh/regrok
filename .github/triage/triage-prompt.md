@@ -24,7 +24,7 @@ decide nothing final.
 
 1. Read the report's description and reproduction steps.
 2. Find the relevant code and verify the claim yourself by reading it (and
-   running `npm test` or small `node` snippets against grok.js/dissect.js
+   running `npm test` or small `node` snippets against engine/grok.js and engine/dissect.js
    where useful).
 3. Classify: **GENUINE** (real, in-scope, reproducible from the code) or
    **NOT GENUINE** (not reproducible, out of scope per SECURITY.md, or

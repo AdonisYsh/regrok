@@ -1,0 +1,22 @@
+# Held back: more real log formats, written before the engine was tuned on formats.txt.
+# npm run stress prints only their totals. Don't tune on them.
+== postfix-smtp: {sysdate:timestamp} {name:host} postfix/smtp[{pid:pid}]: {hex10:queue_id}: to=<{email:to}>, relay={host:relay}[{ip:relay_ip}]:25, delay={dec:delay}, delays=0.1/0/0.2/0.3, dsn=2.0.0, status=sent (250 OK)
+== sshd-failed: {sysdate:timestamp} {name:host} sshd[{pid:pid}]: Failed password for {user:user} from {ip:client_ip} port {port:port} ssh2
+== ufw: {sysdate:timestamp} {name:host} kernel: [{dec:uptime}] [UFW BLOCK] IN=eth0 OUT= MAC={mac:mac} SRC={ip:src_ip} DST={ip:dst_ip} LEN={int:length} TOS=0x00 PREC=0x00 TTL={int:ttl} ID={int:id} PROTO=TCP SPT={port:src_port} DPT={port:dst_port} WINDOW={int:window} RES=0x00 SYN URGP=0
+== catalina: {binddate:timestamp} {level:level} [{name:thread}] {jclass:logger} Server startup in [{int:duration}] milliseconds
+== spring-boot: {isooffset:timestamp} {pad5level:level} {pid:pid} --- [{name:thread}] {jclass:logger} : {words:message}
+== log4j2: {timems:timestamp} [{name:thread}] {level:level} {jclass:logger} - {words:message}
+== postgres: {isospace:timestamp} UTC [{pid:pid}] {name:user}@shop LOG:  duration: {dec:duration} ms  statement: {words:statement}
+== redis: {pid:pid}:M {reddate:timestamp} * {words:message}
+== apache-error: [{apdate:timestamp}] [{name:module}:{nglevel:level}] [pid {pid:pid}:tid {pid:tid}] [client {ip:client_ip}:{port:client_port}] AH{digits6}: {words:message}
+== elb-classic: {isoz:timestamp} {name:elb} {ip:client_ip}:{port:client_port} {ip:target_ip}:{port:target_port} {dec:request_time} {dec:target_time} {dec:response_time} {status:status} {status:target_status} {int:received_bytes} {int:sent_bytes} "{method:method} {url:url} HTTP/1.1" "{agent:user_agent}" - -
+== php-fpm: [{phpdate:timestamp}] WARNING: [pool {name:pool}] child {pid:pid} exited on signal 9 (SIGKILL) after {dec:duration} seconds from start
+== haproxy-tcp: {sysdate:timestamp} {name:host} haproxy[{pid:pid}]: {ip:client_ip}:{port:client_port} [{hapdate:accepted}] {name:frontend} {name:backend}/{name:server} {int:tw}/{int:tc}/{int:tt} {int:bytes} -- {int:actconn}/{int:feconn}/{int:beconn}/{int:srvconn}/{int:retries} {int:srv_queue}/{int:backend_queue}
+== paloalto: 1,{ngdate:received},{digits12:serial},TRAFFIC,end,2560,{ngdate:generated},{ip:src_ip},{ip:dst_ip},0.0.0.0,0.0.0.0,{name:rule},,,ssl,vsys1,{lower:src_zone},{lower:dst_zone},{int:bytes}
+== celery: [{isocomma:timestamp}: {level:level}/{ForkPoolWorker-|int|:worker}] Task {jclass:task}[{uuid:task_id}] succeeded in {dec:duration}s: None
+== nginx-timed: {ip:client_ip} - - [{httpdate:timestamp}] "{method:method} {path:path} HTTP/1.1" {status:status} {int:bytes} "-" "{agent:user_agent}" rt={dec:request_time} uct="{dec:connect_time}" urt="{dec:response_time}"
+== dnsmasq: {sysdate:timestamp} dnsmasq[{pid:pid}]: query[A] {host:query} from {ip:client_ip}
+== sudo: {sysdate:timestamp} {name:host} sudo:   {name:user} : TTY={pts/|int|:tty} ; PWD={file:directory} ; USER=root ; COMMAND={file:command}
+== elasticsearch: [{isocomma:timestamp}][{pad5level:level}][{jclass:logger}] [{name:node}] {words:message}
+== hclog: {isooffset:timestamp} [{level:level}]  {name:component}: {words:message}
+== cassandra: {pad5level:level} [{name:thread}] {isocomma:timestamp} {|name|.java:file}:{int:line} - {words:message}

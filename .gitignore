@@ -16,3 +16,8 @@ desktop.ini
 # local editor/tool state
 .claude/settings.local.json
 *.log
+
+# test output and dev shell
+*.log
+.direnv/
+.envrc

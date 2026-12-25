@@ -18,7 +18,7 @@
  *
  * Environment-agnostic: runs in the worker and in Node tests.
  */
-(function (root) {
+(function (R) {
   'use strict';
 
   var TOKEN = /%\{([^}]*)\}/g;
@@ -153,6 +153,6 @@
   }
 
   var api = { compile: compile, match: match };
-  if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  else root.Dissect = api;
-})(typeof self !== 'undefined' ? self : this);
+
+  R.dissect = api;
+})(globalThis.Regrok = globalThis.Regrok || {});

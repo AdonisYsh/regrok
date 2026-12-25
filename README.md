@@ -1,97 +1,63 @@
 # regrok
 
-[![Security scans](https://github.com/AdonisYsh/regrok/actions/workflows/security.yml/badge.svg)](https://github.com/AdonisYsh/regrok/actions/workflows/security.yml)
-[![CodeQL](https://github.com/AdonisYsh/regrok/actions/workflows/codeql.yml/badge.svg)](https://github.com/AdonisYsh/regrok/actions/workflows/codeql.yml)
-[![Deploy](https://github.com/AdonisYsh/regrok/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/AdonisYsh/regrok/actions/workflows/deploy-pages.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+Paste log lines, a grok pattern, or both: https://adonisysh.github.io/regrok/
 
-**See exactly where your grok pattern breaks.**
+- **Log lines:** regrok finds the fields, writes the pattern and tests it on every line.
+- **A pattern and log lines:** it shows where the pattern stops, and the best fix with the number of lines it matches before and after.
+- **A pattern:** it says in plain words what each piece does.
 
-### ▶ [Try it live](https://adonisysh.github.io/regrok/) — no install, works offline
+Click a field in a log line to rename it, change its type or leave it out. When it looks right, export a Logstash filter, an Elasticsearch ingest pipeline, a Dissect version if the format is simple enough, or test cases.
 
-Paste log lines, type a grok or dissect pattern, and every field lights up live, each in its own color. When a line doesn't match, regrok shows how far the pattern got and which piece broke, instead of a silent "no match".
+Everything runs in the browser. There is no server, no account and no AI. Pasted text is not stored, and the page's security policy makes the browser block any request to another site.
 
-Runs 100% in your browser with the same regex engine family as Logstash. Your logs never leave your machine.
+## How well it works
 
-Open the live link — it comes loaded with example logs and patterns, so you can see it working in one click.
+Measured with `npm run stress` on 20 log formats that were held back while building. The log lines are made up from real formats.
 
-## Features
+| | Result |
+| --- | --- |
+| Right fix is the first suggestion (232 patterns broken on purpose) | 92% |
+| Right fix is in the first three | 95% |
+| Fields found on new lines, after learning from 12 | 92% |
+| New lines matched | 100% |
 
-- **Grok engine** — [vscode-oniguruma](https://github.com/microsoft/vscode-oniguruma) compiled to WebAssembly: the Oniguruma regex family Logstash's grok uses, so behavior matches production. Patterns are expanded and compiled once, then LRU-cached; matching runs in a Web Worker so the page never freezes, even on pathological patterns.
-- **Dissect engine** — a second tab implementing Logstash-style [Dissect](https://www.elastic.co/guide/en/logstash/current/plugins-filters-dissect.html): no regex at all, just delimiter splitting (`%{field}`, `%{}` skip, `%{f->}` padding, `%{+f}` append). Dramatically faster for fixed-shape logs; production pipelines often try Dissect first and fall back to grok.
-- **Partial-match diagnosis** — when a line doesn't match, regrok compiles prefix patterns token by token and reports: *"matches up to here, then fails at `%{NUMBER:status:int}`"*, with the matching prefix highlighted right in the line. No more staring at a silent "no match".
-- **Full offline support (PWA)** — after one visit, every asset is cached; the app works with zero internet and can be installed from the browser menu like a native app. Matching was always local anyway.
-- **Complete official pattern library** — both ECS v1 and legacy sets from [logstash-patterns-core](https://github.com/logstash-plugins/logstash-patterns-core) (678 patterns), searchable, click-to-insert, core primitives listed first.
-- **Custom patterns without ceremony** — a plain textarea in the exact `NAME regex` format Logstash pattern files use. Comments allowed, auto-saved, import/export as a file.
-- **Type coercion** — `:int` / `:float` produce real numbers; results as a table or copy-ready JSON (one-click **copy json** / **copy pattern** buttons).
-- **Built for big pastes** — the match bench and results panels scroll in place instead of stretching the page, so hundreds of log lines stay manageable.
-- **Expanded regex viewer** — see exactly what your grok expands to.
-- **AI assist, privacy-first**:
-  - *Copy prompt for any AI*: one click builds a rigorously engineered prompt (with rules against invented pattern names, unescaped metacharacters, GREEDYDATA abuse, and unverified answers) that embeds your sample lines, current pattern, and custom patterns. Paste into any chatbot.
-  - *Built-in chat (optional, bring your own key)*: Google Gemini, Anthropic, or any OpenAI-compatible endpoint (OpenRouter, Groq, local Ollama). Keys live in your browser's localStorage; calls go straight from your browser to the provider. There is no backend server, period. AI replies containing grok patterns get a one-click **→ use as pattern** button — and regrok immediately *verifies* what the AI claimed.
-
-## Privacy
-
-The debugger has no server. Log lines, patterns, and API keys never leave your browser. The only feature that can send data anywhere is the AI assist, using your own key, to your chosen provider — review and redact sample lines first (replace secrets with the literal word `REDACTED`; the prompt tells the AI to treat those as `%{DATA}`).
-
-## Security
-
-**Threat model.** regrok is a static site with no backend: no accounts, no cookies, no analytics, no data collection. What runs is what you see in this repo — no build step, no minification of first-party code. The attack surface reduces to three things, each with a specific defense:
-
-1. **Cross-site scripting** — sample lines, patterns, custom pattern files, and AI chat replies are all untrusted input that gets rendered. Every interpolation into HTML goes through an escaper (or `textContent`), and a Content-Security-Policy meta tag pins scripts to same-origin and network access to the known AI endpoints only.
-2. **Regex denial of service** — grok compiles to real Oniguruma regex, which can backtrack catastrophically. Matching runs in a Web Worker, so the page never freezes; a watchdog terminates and restarts the worker if a job exceeds 5 seconds.
-3. **Supply chain** — the only bundled third-party code is `vendor/` (vscode-oniguruma + the official Logstash patterns), committed and reviewed rather than fetched from a CDN at runtime. The CSP would block any external script regardless. CI runs npm audit, Trivy, Semgrep (javascript + OWASP Top Ten), gitleaks, and CodeQL on every push.
-
-**API keys** (optional AI assist) live in your browser's `localStorage` and are sent directly to the provider you configured, over TLS. Nothing proxies them. Treat them like any browser-stored credential: use the "forget key" button on shared machines.
-
-Found something? See [SECURITY.md](SECURITY.md) for private reporting.
+It is weakest when a field was left out of the pattern. When no good fix is found it says so, and doesn't offer a pattern that accepts anything.
 
 ## Run it
 
-**Locally** — any static file server works:
+You need [Node.js](https://nodejs.org), only to serve the files:
 
-```bash
-python3 -m http.server 8000        # or: npx serve .
-# then open http://localhost:8000
+```sh
+npm start
 ```
 
-> Don't open `index.html` via `file://` — browsers block Web Workers and WASM on the file protocol.
+Then open http://localhost:8000. There is nothing to install or build, and any static web host works too. After the first visit it also works offline.
 
-**GitHub Pages** — host your own copy:
+## Test it
 
-1. Fork this repo.
-2. In the fork's **Actions** tab, enable workflows (disabled on forks by default).
-3. **Settings → Pages → Source: GitHub Actions**.
-4. Push any commit to `main`. The included workflow deploys it to `https://<you>.github.io/regrok/`, cached for offline use after the first visit.
+| Command | What it does |
+| --- | --- |
+| `npm test` | Tests the engine and the list of offline files. |
+| `npm run test:browser` | Tests the page in a real Firefox. `FIREFOX` can hold its path. |
+| `npm run test:docker` | Runs every export in real Logstash and Elasticsearch and compares the fields. |
+| `npm run score` | Measures fixes and field detection on the sample cases in [test/cases](test/cases). |
+| `npm run stress` | Makes thousands of log lines in 54 real formats, learns from 12 of each and tries the rest. Then breaks the patterns 16 ways and repairs them. |
 
-## AI provider suggestions
+## Change it
 
-For free usage with generous limits: **Google Gemini** (free API key at [AI Studio](https://aistudio.google.com)) works with the built-in chat out of the box. **OpenRouter** lists free models (use the OpenAI-compatible provider option). Or skip keys entirely and use *Copy prompt for any AI* with whatever chatbot you already have.
+- [engine/](engine) finds, fixes, explains and exports patterns. It never touches the page, so it also runs in Node.
+- [ui/](ui) is the page: plain JavaScript, no framework.
+- [worker.js](worker.js) runs the engine in a separate thread, so a pattern that never finishes can be stopped.
+- [vendor/](vendor) has the Oniguruma regex engine and Elastic's pattern library.
 
-## Architecture
+After changing a file the page uses, run `npm run version`. It updates the version in [sw.js](sw.js), so people get the new files. `npm test` fails if you forget.
 
-All client-side, no build step — view source and edit:
+## Limits
 
-```
-pattern ──▶ grok.js     expands %{NAME:field:type} recursively into one
-                        Oniguruma regex (cycle-safe), or
-            dissect.js  compiles a delimiter plan (no regex)
-        ──▶ worker.js   compiles/caches and matches every line off the
-                        main thread; diagnoses misses via prefix patterns
-        ──▶ app.js      paints capture spans + field tables, one color
-                        per field; debounces input; discards stale results
-            ai.js       prompt builder + direct-to-provider API calls
-            sw.js       offline cache (PWA)
-            vendor/     onig.wasm engine + bundled official patterns
-```
+- It reads up to 5,000 log lines at a time.
+- It can't know what a value means when nothing in the line says so. Those fields get a placeholder name, and the page tells you which.
+- Text that varies freely is kept as one field, usually `message`.
 
-## Tests
+## Licence
 
-```bash
-npm install   # dev-only: pulls vscode-oniguruma so tests can run in Node
-npm test
-```
-
-## License
-
-MIT for this code. Bundled grok patterns are Apache-2.0 from Elastic; the regex engine is MIT from Microsoft (embedding the BSD-2-Clause Oniguruma C library) — see `NOTICE` and [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) for full texts.
+MIT, see [LICENSE](LICENSE). Code and patterns by others are listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

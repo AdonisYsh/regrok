@@ -1,0 +1,377 @@
+== nginx-access
+> 203.0.113.9 - - [04/Mar/2026:05:06:07 +0000] "GET /index.html HTTP/1.1" 200 5316 "-" "Mozilla/5.0 (X11; Linux x86_64)"
+client_ip: 203.0.113.9
+timestamp: 04/Mar/2026:05:06:07 +0000
+method: GET
+path: /index.html
+http_version: 1.1
+status: 200
+bytes: 5316
+user_agent: Mozilla/5.0 (X11; Linux x86_64)
+> 198.51.100.23 - ann [04/Mar/2026:05:06:09 +0000] "POST /api/login?next=%2Fhome HTTP/1.1" 302 0 "https://example.com/login" "curl/8.5.0"
+client_ip: 198.51.100.23
+user: ann
+timestamp: 04/Mar/2026:05:06:09 +0000
+method: POST
+path: /api/login?next=%2Fhome
+http_version: 1.1
+status: 302
+bytes: 0
+referrer: https://example.com/login
+user_agent: curl/8.5.0
+> 203.0.113.77 - - [04/Mar/2026:05:06:12 +0000] "GET /img/a.png HTTP/2.0" 404 153 "https://example.com/" "Mozilla/5.0 (iPhone)"
+client_ip: 203.0.113.77
+timestamp: 04/Mar/2026:05:06:12 +0000
+method: GET
+path: /img/a.png
+http_version: 2.0
+status: 404
+bytes: 153
+referrer: https://example.com/
+user_agent: Mozilla/5.0 (iPhone)
+
+== apache-error
+> [Wed Mar 04 05:06:07.123456 2026] [core:error] [pid 1201:tid 1399] [client 203.0.113.9:51234] File does not exist: /var/www/x
+timestamp: Wed Mar 04 05:06:07.123456 2026
+message: File does not exist: /var/www/x
+pid: 1201
+client_ip: 203.0.113.9
+port: 51234
+> [Wed Mar 04 05:07:01.000412 2026] [ssl:warn] [pid 1202:tid 1400] [client 198.51.100.2:40022] certificate expires soon
+timestamp: Wed Mar 04 05:07:01.000412 2026
+message: certificate expires soon
+pid: 1202
+client_ip: 198.51.100.2
+port: 40022
+> [Wed Mar 04 05:09:44.900001 2026] [core:error] [pid 1201:tid 1402] [client 203.0.113.9:51300] Request exceeded the limit of 10 redirects
+timestamp: Wed Mar 04 05:09:44.900001 2026
+message: Request exceeded the limit of 10 redirects
+pid: 1201
+client_ip: 203.0.113.9
+port: 51300
+
+== syslog
+> Mar  4 05:06:07 web-01 kernel: eth0: link up
+timestamp: Mar  4 05:06:07
+host: web-01
+program: kernel
+message: eth0: link up
+> Mar  4 05:06:08 web-01 systemd[1]: Started Daily cleanup.
+timestamp: Mar  4 05:06:08
+host: web-01
+program: systemd
+pid: 1
+message: Started Daily cleanup.
+> Mar  4 05:06:11 web-01 CRON[8812]: (root) CMD (run-parts /etc/cron.hourly)
+timestamp: Mar  4 05:06:11
+host: web-01
+program: CRON
+pid: 8812
+message: (root) CMD (run-parts /etc/cron.hourly)
+> Mar 14 15:16:17 web-01 dhclient[640]: bound to 10.0.0.12 -- renewal in 1700 seconds.
+timestamp: Mar 14 15:16:17
+host: web-01
+program: dhclient
+pid: 640
+message: bound to 10.0.0.12 -- renewal in 1700 seconds.
+
+== sshd
+> Mar  4 05:06:07 bastion sshd[2453]: Failed password for invalid user admin from 203.0.113.9 port 4242 ssh2
+timestamp: Mar  4 05:06:07
+host: bastion
+program: sshd
+pid: 2453
+message: Failed password for invalid user admin from 203.0.113.9 port 4242 ssh2
+> Mar  4 05:06:30 bastion sshd[2460]: Accepted publickey for ann from 198.51.100.7 port 50122 ssh2
+timestamp: Mar  4 05:06:30
+host: bastion
+program: sshd
+pid: 2460
+message: Accepted publickey for ann from 198.51.100.7 port 50122 ssh2
+> Mar  4 05:07:02 bastion sshd[2460]: Connection closed by 198.51.100.7
+timestamp: Mar  4 05:07:02
+host: bastion
+program: sshd
+pid: 2460
+message: Connection closed by 198.51.100.7
+
+== java-app
+> 2026-03-04 05:06:07,123 INFO  [main] com.example.billing.App - Starting on port 8080
+timestamp: 2026-03-04 05:06:07,123
+level: INFO
+thread: main
+logger: com.example.billing.App
+message: Starting on port 8080
+> 2026-03-04 05:06:09,480 ERROR [http-nio-8080-exec-3] com.example.billing.InvoiceService - Could not save invoice 88
+timestamp: 2026-03-04 05:06:09,480
+level: ERROR
+thread: http-nio-8080-exec-3
+logger: com.example.billing.InvoiceService
+message: Could not save invoice 88
+> 2026-03-04 05:06:10,002 WARN  [scheduler-1] com.example.billing.Retry - Retrying
+timestamp: 2026-03-04 05:06:10,002
+level: WARN
+thread: scheduler-1
+logger: com.example.billing.Retry
+message: Retrying
+
+== key-value
+> ts=2026-03-04T05:06:07Z level=info host=api-1 method=GET path=/v1/items status=200 took=12ms
+ts: 2026-03-04T05:06:07Z
+level: info
+host: api-1
+method: GET
+path: /v1/items
+status: 200
+took: 12
+> ts=2026-03-04T05:06:08Z level=info host=api-1 method=POST path=/v1/items status=201 took=48ms
+ts: 2026-03-04T05:06:08Z
+level: info
+host: api-1
+method: POST
+path: /v1/items
+status: 201
+took: 48
+> ts=2026-03-04T05:06:09Z level=warn host=api-1 method=GET path=/v1/items/9?full=1 status=404 took=3ms
+ts: 2026-03-04T05:06:09Z
+level: warn
+host: api-1
+method: GET
+path: /v1/items/9?full=1
+status: 404
+took: 3
+
+== pipe-separated
+> 2026-03-04 05:06:07|INFO|billing|web-01|Invoice 88 sent
+timestamp: 2026-03-04 05:06:07
+level: INFO
+host: web-01
+service: billing
+message: Invoice 88 sent
+> 2026-03-04 05:06:08|INFO|billing|web-01|Invoice 89 sent
+timestamp: 2026-03-04 05:06:08
+level: INFO
+host: web-01
+service: billing
+message: Invoice 89 sent
+> 2026-03-04 05:07:18|INFO|billing|web-01|Nothing to do
+timestamp: 2026-03-04 05:07:18
+level: INFO
+host: web-01
+service: billing
+message: Nothing to do
+
+== go-app
+> 2026/03/04 05:06:07 [worker] processed job 1182 in 35.2ms
+timestamp: 2026/03/04 05:06:07
+message: processed job 1182 in 35.2ms
+> 2026/03/04 05:06:08 [worker] processed job 1183 in 8.9ms
+timestamp: 2026/03/04 05:06:08
+message: processed job 1183 in 8.9ms
+> 2026/03/04 05:06:11 [cleanup] removed 14 old files
+timestamp: 2026/03/04 05:06:11
+message: removed 14 old files
+
+== bracketed
+> [2026-03-04T05:06:07.120Z] [ERROR] [payments] [3f2b8c1e-4a5d-4e6f-8a9b-0c1d2e3f4a5b] card declined
+timestamp: 2026-03-04T05:06:07.120Z
+level: ERROR
+request_id: 3f2b8c1e-4a5d-4e6f-8a9b-0c1d2e3f4a5b
+service: payments
+message: card declined
+> [2026-03-04T05:06:09.001Z] [INFO] [orders] [9d8c7b6a-1f2e-4d3c-9b8a-7f6e5d4c3b2a] order 1042 created
+timestamp: 2026-03-04T05:06:09.001Z
+level: INFO
+request_id: 9d8c7b6a-1f2e-4d3c-9b8a-7f6e5d4c3b2a
+service: orders
+message: order 1042 created
+> [2026-03-04T05:06:10.777Z] [INFO] [orders] [11111111-1f2e-4d3c-9b8a-7f6e5d4c3b2a] stock reserved
+timestamp: 2026-03-04T05:06:10.777Z
+level: INFO
+request_id: 11111111-1f2e-4d3c-9b8a-7f6e5d4c3b2a
+service: orders
+message: stock reserved
+
+== dns
+> 04-Mar-2026 05:06:07.120 client 10.0.0.14#53211 (example.com): query: example.com IN A +E(0)K (10.0.0.2)
+client_ip: 10.0.0.14
+port: 53211
+timestamp: 04-Mar-2026 05:06:07.120
+> 04-Mar-2026 05:06:07.340 client 10.0.0.15#40112 (example.org): query: example.org IN AAAA + (10.0.0.2)
+client_ip: 10.0.0.15
+port: 40112
+timestamp: 04-Mar-2026 05:06:07.340
+> 04-Mar-2026 05:06:08.002 client 10.0.0.14#61002 (cdn.example.net): query: cdn.example.net IN A + (10.0.0.2)
+client_ip: 10.0.0.14
+port: 61002
+timestamp: 04-Mar-2026 05:06:08.002
+
+== mixed-app
+> 2026-03-04T05:06:07Z INFO api-1 request GET /health 200 2ms
+timestamp: 2026-03-04T05:06:07Z
+level: INFO
+host: api-1
+method: GET
+path: /health
+status: 200
+duration_ms: 2
+> 2026-03-04T05:06:08Z INFO api-1 request POST /orders 201 48ms
+timestamp: 2026-03-04T05:06:08Z
+level: INFO
+host: api-1
+method: POST
+path: /orders
+status: 201
+duration_ms: 48
+> 2026-03-04T05:06:09Z WARN api-1 cache miss for key user:88
+timestamp: 2026-03-04T05:06:09Z
+level: WARN
+host: api-1
+message: cache miss for key user:88
+> 2026-03-04T05:06:11Z INFO api-1 request GET /orders/7 200 5ms
+timestamp: 2026-03-04T05:06:11Z
+level: INFO
+host: api-1
+method: GET
+path: /orders/7
+status: 200
+duration_ms: 5
+> 2026-03-04T05:06:12Z ERROR api-1 lost connection to database
+timestamp: 2026-03-04T05:06:12Z
+level: ERROR
+host: api-1
+message: lost connection to database
+
+== tab-separated
+> 1772600767	web-3	GET	/a/b	200	0.031
+host: web-3
+method: GET
+path: /a/b
+status: 200
+timestamp: 1772600767
+> 1772600769	web-3	GET	/a/c?x=1	200	0.044
+host: web-3
+method: GET
+path: /a/c?x=1
+status: 200
+timestamp: 1772600769
+> 1772600770	web-3	PUT	/a	500	1.2
+host: web-3
+method: PUT
+path: /a
+status: 500
+timestamp: 1772600770
+
+== postgres-default
+> 2026-05-01 10:00:00.123 CEST [4411] ann@shop LOG:  duration: 12.5 ms
+timestamp: 2026-05-01 10:00:00.123 CEST
+pid: 4411
+user: ann
+database: shop
+level: LOG
+message: duration: 12.5 ms
+> 2026-05-01 10:00:02.001 CEST [4412] bob@crm ERROR:  syntax error at or near "form" at character 10
+timestamp: 2026-05-01 10:00:02.001 CEST
+pid: 4412
+user: bob
+database: crm
+level: ERROR
+message: syntax error at or near "form" at character 10
+> 2026-05-01 10:00:02.001 CEST [4412] bob@crm STATEMENT:  select 1 form t
+timestamp: 2026-05-01 10:00:02.001 CEST
+pid: 4412
+user: bob
+database: crm
+level: STATEMENT
+message: select 1 form t
+
+== redis-server
+> 1:M 04 Mar 2026 05:06:07.089 * Ready to accept connections tcp
+pid: 1
+timestamp: 04 Mar 2026 05:06:07.089
+message: Ready to accept connections tcp
+> 1:M 04 Mar 2026 05:08:19.402 # WARNING Memory overcommit must be enabled
+pid: 1
+timestamp: 04 Mar 2026 05:08:19.402
+message: WARNING Memory overcommit must be enabled
+> 1:signal-handler (1772600899) Received SIGTERM scheduling shutdown...
+pid: 1
+message: Received SIGTERM scheduling shutdown...
+
+== postfix
+> Mar  4 05:06:07 mx postfix/smtpd[2101]: connect from unknown[203.0.113.4]
+timestamp: Mar  4 05:06:07
+host: mx
+program: postfix/smtpd
+pid: 2101
+message: connect from unknown[203.0.113.4]
+> Mar  4 05:06:08 mx postfix/cleanup[2105]: 4F2A81C0D: message-id=<a1@example.com>
+timestamp: Mar  4 05:06:08
+host: mx
+program: postfix/cleanup
+pid: 2105
+queue_id: 4F2A81C0D
+message: message-id=<a1@example.com>
+> Mar  4 05:06:09 mx postfix/qmgr[990]: 4F2A81C0D: from=<ann@example.com>, size=1201, nrcpt=1 (queue active)
+timestamp: Mar  4 05:06:09
+host: mx
+program: postfix/qmgr
+pid: 990
+queue_id: 4F2A81C0D
+message: from=<ann@example.com>, size=1201, nrcpt=1 (queue active)
+
+== kernel-firewall
+> Mar  4 05:06:07 gw kernel: [UFW BLOCK] IN=eth0 OUT= SRC=203.0.113.9 DST=192.0.2.4 LEN=40 PROTO=TCP SPT=51000 DPT=23
+timestamp: Mar  4 05:06:07
+host: gw
+program: kernel
+action: UFW BLOCK
+IN: eth0
+SRC: 203.0.113.9
+DST: 192.0.2.4
+LEN: 40
+PROTO: TCP
+SPT: 51000
+DPT: 23
+> Mar  4 05:06:09 gw kernel: [UFW ALLOW] IN=eth0 OUT=eth1 SRC=198.51.100.3 DST=192.0.2.4 LEN=60 PROTO=TCP SPT=44120 DPT=443
+timestamp: Mar  4 05:06:09
+host: gw
+program: kernel
+action: UFW ALLOW
+IN: eth0
+OUT: eth1
+SRC: 198.51.100.3
+DST: 192.0.2.4
+LEN: 60
+PROTO: TCP
+SPT: 44120
+DPT: 443
+> Mar  4 05:07:00 gw kernel: [UFW BLOCK] IN=eth0 OUT= SRC=203.0.113.9 DST=192.0.2.4 LEN=40 PROTO=UDP SPT=51000 DPT=53
+timestamp: Mar  4 05:07:00
+host: gw
+program: kernel
+action: UFW BLOCK
+IN: eth0
+SRC: 203.0.113.9
+DST: 192.0.2.4
+LEN: 40
+PROTO: UDP
+SPT: 51000
+DPT: 53
+
+== python-dashes
+> 2026-03-04 05:06:07,123 - app.db - WARNING - Pool is almost full - 9 of 10 used
+timestamp: 2026-03-04 05:06:07,123
+logger: app.db
+level: WARNING
+message: Pool is almost full - 9 of 10 used
+> 2026-03-04 05:06:08,001 - app.web - INFO - Listening
+timestamp: 2026-03-04 05:06:08,001
+logger: app.web
+level: INFO
+message: Listening
+> 2026-03-04 05:06:09,888 - root - ERROR - Crash
+timestamp: 2026-03-04 05:06:09,888
+logger: root
+level: ERROR
+message: Crash

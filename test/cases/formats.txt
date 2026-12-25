@@ -1,0 +1,36 @@
+# Real log formats with slots for made-up values: {kind:field}, or {kind} for text nobody would name.
+# test/generate.js fills them in. Several lines under one name are variants of the same log.
+== nginx-error: {ngdate:timestamp} [{nglevel:level}] {pid:pid}#{pid:tid}: *{int:connection} {words:message}, client: {ip:client_ip}, server: {host:server}, request: "{method:method} {path:path} HTTP/1.1", upstream: "{url:upstream}", host: "{host:host}"
+== nginx-ingress: {ip:client_ip} - - [{httpdate:timestamp}] "{method:method} {path:path} HTTP/2.0" {status:status} {int:bytes} "{url:referrer}" "{agent:user_agent}" {int:request_length} {dec:request_time} [{name:upstream}] [] {ip:upstream_ip}:{port:upstream_port} {int:upstream_bytes} {dec:upstream_time} {status:upstream_status} {hex32:request_id}
+== haproxy-http: {ip:client_ip}:{port:client_port} [{hapdate:timestamp}] {name:frontend} {name:backend}/{name:server} {int:tq}/{int:tw}/{int:tc}/{int:tr}/{int:tt} {status:status} {int:bytes} - - ---- {int:actconn}/{int:feconn}/{int:beconn}/{int:srvconn}/{int:retries} {int:srv_queue}/{int:backend_queue} "{method:method} {path:path} HTTP/1.1"
+== aws-alb: https {isoz:timestamp} {app/|name|/50dc6c495c0c9188:elb} {ip:client_ip}:{port:client_port} {ip:target_ip}:{port:target_port} {dec:request_time} {dec:target_time} {dec:response_time} {status:status} {status:target_status} {int:received_bytes} {int:sent_bytes} "{method:method} {url:url} HTTP/1.1" "{agent:user_agent}" ECDHE-RSA-AES128-GCM-SHA256 TLSv1.2
+== aws-vpc-flow: 2 {digits12:account} {eni-|hex16|:interface} {ip:src_ip} {ip:dst_ip} {port:src_port} {port:dst_port} {proto:protocol} {int:packets} {int:bytes} {epoch:start} {epoch:end} {verdict:action} OK
+== aws-s3: {hex32:owner} {name:bucket} [{httpdate:timestamp}] {ip:client_ip} {hex32:requester} {hex16:request_id} REST.GET.OBJECT {name:key} "{method:method} {path:path} HTTP/1.1" {status:status} - {int:bytes} {int:size} {int:total_time} {int:turnaround} "-" "{agent:user_agent}" -
+== iis-w3c: {isosp:timestamp} {ip:server_ip} {method:method} {path:path} - {port:port} - {ip:client_ip} {iisagent:user_agent} - {status:status} 0 0 {int:time_taken}
+== squid: {epochms:timestamp} {pad6:elapsed} {ip:client_ip} TCP_MISS/{status:status} {int:bytes} {method:method} {url:url} - DIRECT/{ip:server_ip} text/html
+== envoy: [{isoz:timestamp}] "{method:method} {path:path} HTTP/2" {status:status} - {int:received_bytes} {int:sent_bytes} {int:duration} {int:upstream_time} "{ip:forwarded_for}" "{agent:user_agent}" "{uuid:request_id}" "{host:authority}" "{ip:upstream_ip}:{port:upstream_port}"
+== traefik: {ip:client_ip} - - [{httpdate:timestamp}] "{method:method} {path:path} HTTP/1.1" {status:status} {int:bytes} "-" "-" {int:request_count} "{name:router}" "{url:backend_url}" {int:duration}ms
+== klog: I{klogdate:timestamp} {pad7:thread} {|name|.go:file}:{int:line}] {words:message}
+== cri: {isonano:timestamp} {stream:stream} F {words:message}
+== mysql-error: {isoz:timestamp} {int:thread} [{mylevel:level}] [{MY-|digits6|:code}] [Server] {words:message}
+== rabbitmq: {isospace:timestamp} [{lower:level}] <{0.|int|.0:pid}> {words:message}
+== mongodb-old: {isooffset:timestamp} I {upper5:component}  [{conn|int|:connection}] {words:message}
+== kafka: [{isocomma:timestamp}] {level:level} [Partition {name:partition} broker={int:broker}] {words:message} ({jclass:logger})
+== zookeeper: {isocomma:timestamp} [myid:{int:node}] - {pad5level:level} [{name:thread}:{jclass:logger}@{int:line}] - {words:message}
+== hdfs: {yymmdd:date} {hhmmss:time} {int:pid} {level:level} {jclass:logger}: {words:message}
+== cisco-asa: {sysdate:timestamp} {name:host} : %ASA-6-302013: Built outbound TCP connection {int:connection} for outside:{ip:dst_ip}/{port:dst_port} ({ip}/{port}) to inside:{ip:src_ip}/{port:src_port} ({ip}/{port})
+== cisco-deny: <{pri:priority}>{sysdate:timestamp} {name:host} %ASA-4-106023: Deny tcp src outside:{ip:src_ip}/{port:src_port} dst inside:{ip:dst_ip}/{port:dst_port} by access-group "{name:acl}" [{0x|hex8|:hash}, 0x0]
+== fortigate: date={isodate:date} time={time:time} devname="{name:device}" logid="{digits12:logid}" type="traffic" level="notice" srcip={ip:src_ip} srcport={port:src_port} dstip={ip:dst_ip} dstport={port:dst_port} proto={proto:protocol} action="{lower:action}" sentbyte={int:sent_bytes}
+== suricata-fast: {suridate:timestamp}  [**] [1:{digits7:signature}:{int:revision}] {words:message} [**] [Classification: {words:class}] [Priority: {int:priority}] {{tcpudp:protocol}} {ip:src_ip}:{port:src_port} -> {ip:dst_ip}:{port:dst_port}
+== auditd: type=SYSCALL msg=audit({epochms:timestamp}:{int:serial}): arch=c000003e syscall={int:syscall} success=no exit={-|int|:exit} ppid={pid:ppid} pid={pid:pid} uid={int:uid} tty={pts|int|:tty} comm="{name:command}" exe="{file:exe}"
+== nagios: [{epoch:timestamp}] SERVICE ALERT: {name:host};{words:service};CRITICAL;SOFT;{int:attempt};{words:message}
+== exim: {isosp:timestamp} {eximid:message_id} => {email:recipient} R=dnslookup T=remote_smtp H={host:host} [{ip:server_ip}]
+== bind-query: {binddate:timestamp} queries: info: client {ip:client_ip}#{port:client_port} ({host:query}): query: {host:name} IN A +E(0)K ({ip:server_ip})
+== logfmt: time="{isosec:timestamp}" level={lower:level} msg="{words:message}" container={hex16:container} duration={dec:duration}
+== gunicorn: [{pyoffset:timestamp}] [{pid:pid}] [{level:level}] {words:message}
+== rails: {railslvl:severity}, [{isomicro:timestamp} #{pid:pid}]  {pad5level:level} -- : {words:message}
+== dhcpd: {sysdate:timestamp} {name:host} dhcpd[{pid:pid}]: DHCPACK on {ip:client_ip} to {mac:mac} ({name:client}) via {name:interface}
+== openvpn: {ctime:timestamp} {ip:client_ip}:{port:client_port} {words:message}
+== csv-app: {isosec:timestamp},{level:level},{name:service},{int:code},{dec:duration},"{words:message}"
+== multi-space: {isospace:timestamp}   {pad5level:level}   {name:service}   {words:message}
+== ipv6-access: {ip6:client_ip} - {user:user} [{httpdate:timestamp}] "{method:method} {path:path} HTTP/1.1" {status:status} {int:bytes}

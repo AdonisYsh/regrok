@@ -1,0 +1,196 @@
+id: h-haproxy-status
+kind: name
+broken: ^%{IP:client}:%{INT:port} %{NOTSPACE:frontend} %{NOTSPACE:backend} %{WORD:timers} %{INT:status} %{INT:bytes}$
+fixed: ^%{IP:client}:%{INT:port} %{NOTSPACE:frontend} %{NOTSPACE:backend} %{NOTSPACE:timers} %{INT:status} %{INT:bytes}$
+line: 192.0.2.10:52100 web~ app/srv1 0/0/1/12/13 200 1532
+line: 192.0.2.11:41822 web~ app/srv2 0/0/0/8/8 304 210
+more: 198.51.100.4:9921 api~ core/a 10/0/30/69/109 500 0
+
+id: h-postfix-date
+kind: name
+broken: ^%{HTTPDATE:timestamp} %{HOSTNAME:host} postfix/%{WORD:daemon}\[%{INT:pid}\]: %{GREEDYDATA:message}$
+fixed: ^%{SYSLOGTIMESTAMP:timestamp} %{HOSTNAME:host} postfix/%{WORD:daemon}\[%{INT:pid}\]: %{GREEDYDATA:message}$
+line: Feb 11 09:00:01 mail postfix/smtpd[991]: connect from unknown[203.0.113.4]
+line: Feb  1 09:00:02 mail postfix/qmgr[17]: 4F2A: removed
+more: Nov 30 23:59:59 mx-2 postfix/cleanup[1204]: message-id=<a@b>
+
+id: h-sensor-temp
+kind: name
+broken: ^%{TIMESTAMP_ISO8601:time} sensor=%{WORD:sensor} temp=%{INT:temperature}C$
+fixed: ^%{TIMESTAMP_ISO8601:time} sensor=%{WORD:sensor} temp=%{NUMBER:temperature}C$
+line: 2026-05-06T07:08:09Z sensor=attic temp=31.4C
+line: 2026-05-06T07:09:09Z sensor=cellar temp=12.9C
+more: 2026-05-06T07:10:09Z sensor=yard temp=-4C
+
+id: h-vpn-user
+kind: name
+broken: ^%{LOGLEVEL:level} vpn: user %{WORD:username} connected from %{IP:src_ip}$
+fixed: ^%{LOGLEVEL:level} vpn: user %{USER:username} connected from %{IP:src_ip}$
+line: INFO vpn: user ann.lee connected from 198.51.100.7
+line: INFO vpn: user bob-w connected from 198.51.100.9
+more: INFO vpn: user carl_3 connected from 203.0.113.80
+
+id: h-printer-host
+kind: name
+broken: ^%{DATE_US:date} %{TIME:time} %{IP:printer} %{GREEDYDATA:status}$
+fixed: ^%{DATE_US:date} %{TIME:time} %{IPORHOST:printer} %{GREEDYDATA:status}$
+line: 12/01/2026 08:15:00 10.4.0.12 ready
+line: 12/01/2026 08:16:00 laser-2.office.example.com out of paper
+more: 12/02/2026 08:16:00 laser-3 jam in tray 2
+
+id: h-build-url
+kind: name
+broken: ^build %{INT:build} %{WORD:result} %{URIPATH:url}$
+fixed: ^build %{INT:build} %{WORD:result} %{URI:url}$
+line: build 418 passed https://ci.example.com/job/app/418
+line: build 419 failed https://ci.example.com/job/app/419?log=1
+more: build 7 passed http://10.0.0.2:8080/job/web/7
+
+id: h-redis-escape
+kind: escape
+broken: ^%{INT:pid}:%{WORD:role} %{MONTHDAY:day} %{MONTH:month} %{YEAR:year} %{TIME:time} * %{GREEDYDATA:message}$
+fixed: ^%{INT:pid}:%{WORD:role} %{MONTHDAY:day} %{MONTH:month} %{YEAR:year} %{TIME:time} \* %{GREEDYDATA:message}$
+line: 1:M 04 Mar 2026 05:06:07.089 * Ready to accept connections
+line: 1:M 04 Mar 2026 05:06:09.001 * DB saved on disk
+more: 22:S 14 Mar 2026 15:06:09.001 * MASTER sync started
+
+id: h-pg-brackets
+kind: escape
+broken: ^%{TIMESTAMP_ISO8601:timestamp} UTC [%{INT:pid}] %{WORD:level}:  %{GREEDYDATA:message}$
+fixed: ^%{TIMESTAMP_ISO8601:timestamp} UTC \[%{INT:pid}\] %{WORD:level}:  %{GREEDYDATA:message}$
+line: 2026-03-04 05:06:07.120 UTC [881] LOG:  checkpoint complete
+line: 2026-03-04 05:07:07.120 UTC [882] ERROR:  duplicate key
+more: 2026-04-04 05:07:07.120 UTC [9] FATAL:  shutting down
+
+id: h-chat-parens
+kind: escape
+broken: ^%{TIME:time} <%{WORD:nick}> (%{WORD:room}) %{GREEDYDATA:text}$
+fixed: ^%{TIME:time} <%{WORD:nick}> \(%{WORD:room}\) %{GREEDYDATA:text}$
+line: 10:11:12 <ann> (lobby) hi all
+line: 10:11:19 <bob> (dev) build is red
+more: 23:01:19 <zed> (ops) on it
+
+id: h-payment-pipes
+kind: escape
+broken: ^%{UUID:payment}|%{NUMBER:amount}|%{WORD:currency}|%{WORD:state}$
+fixed: ^%{UUID:payment}\|%{NUMBER:amount}\|%{WORD:currency}\|%{WORD:state}$
+line: 3f2b8c1e-4a5d-4e6f-8a9b-0c1d2e3f4a5b|12.50|EUR|paid
+line: 9d8c7b6a-1f2e-4d3c-9b8a-7f6e5d4c3b2a|8.00|USD|refused
+more: 11111111-1f2e-4d3c-9b8a-7f6e5d4c3b2a|1000|INR|paid
+
+id: h-cron-parens
+kind: escape
+broken: ^%{SYSLOGTIMESTAMP:ts} %{HOSTNAME:host} CRON\[%{INT:pid}\]: (%{USER:user}) CMD (%{DATA:command})$
+fixed: ^%{SYSLOGTIMESTAMP:ts} %{HOSTNAME:host} CRON\[%{INT:pid}\]: \(%{USER:user}\) CMD \(%{DATA:command}\)$
+line: Mar  4 05:15:01 db-1 CRON[7741]: (root) CMD (run-parts /etc/cron.hourly)
+line: Mar  4 05:17:01 db-1 CRON[7790]: (backup) CMD (/usr/bin/dump --all)
+more: Apr 14 05:17:01 db-2 CRON[1]: (www-data) CMD (php x.php)
+
+id: h-game-spacing
+kind: spacing
+broken: ^\[%{TIME:time}\] %{WORD:player} %{WORD:event} %{INT:score}$
+fixed: ^\[%{TIME:time}\] %{WORD:player}\s+%{WORD:event} %{INT:score}$
+line: [21:00:01] ann     scored 10
+line: [21:00:04] charlie scored 5
+more: [21:00:04] bo scored 5
+
+id: h-backup-tab
+kind: spacing
+broken: ^%{WORD:table} %{INT:rows} %{NUMBER:seconds}s$
+fixed: ^%{WORD:table}\s+%{INT:rows}\s+%{NUMBER:seconds}s$
+line: users	15002	3.20s
+line: orders	880211	41.75s
+more: tags 3 0.1s
+
+id: h-k8s-level
+kind: spacing
+broken: ^%{TIMESTAMP_ISO8601:ts} %{LOGLEVEL:level} %{NOTSPACE:component} %{INT:line}$
+fixed: ^%{TIMESTAMP_ISO8601:ts}\s+%{LOGLEVEL:level}\s+%{NOTSPACE:component} %{INT:line}$
+line: 2026-03-04T05:06:07Z  INFO   kubelet 210
+line: 2026-03-04T05:06:08Z  ERROR  proxier 88
+more: 2026-03-04T05:06:08Z WARN scheduler 9
+
+id: h-firewall-double
+kind: spacing
+broken: ^%{WORD:action} src=%{IP:src} dst=%{IP:dst} port=%{INT:port}$
+fixed: ^%{WORD:action} src=%{IP:src}\s+dst=%{IP:dst}\s+port=%{INT:port}$
+line: DROP src=10.0.0.5  dst=10.0.0.9  port=22
+line: ALLOW src=10.0.0.5 dst=10.0.0.9 port=443
+more: ALLOW src=10.0.0.5   dst=10.0.0.9 port=443
+
+id: h-opt-duration
+kind: optional
+broken: ^%{IP:ip} "%{WORD:method} %{NOTSPACE:path}" %{INT:status} %{INT:bytes} %{NUMBER:seconds}$
+fixed: ^%{IP:ip} "%{WORD:method} %{NOTSPACE:path}" %{INT:status} %{INT:bytes}(?: %{NUMBER:seconds})?$
+line: 10.0.0.1 "GET /" 200 512
+line: 10.0.0.2 "GET /a" 200 512 0.034
+more: 10.0.0.3 "PUT /b" 201 12 1.2
+
+id: h-opt-port
+kind: optional
+broken: ^connect %{HOSTNAME:host}:%{INT:port} %{WORD:result}$
+fixed: ^connect %{HOSTNAME:host}(?::%{INT:port})? %{WORD:result}$
+line: connect db.example.com ok
+line: connect db.example.com:5432 ok
+more: connect cache:6379 refused
+
+id: h-opt-database
+kind: optional
+broken: ^%{TIMESTAMP_ISO8601:ts} \[%{INT:pid}\] %{WORD:user}@%{WORD:database} %{WORD:level}: %{GREEDYDATA:message}$
+fixed: ^%{TIMESTAMP_ISO8601:ts} \[%{INT:pid}\](?: %{WORD:user}@%{WORD:database})? %{WORD:level}: %{GREEDYDATA:message}$
+line: 2026-03-04 05:06:07 [12] LOG: autovacuum started
+line: 2026-03-04 05:06:08 [13] app@shop ERROR: relation missing
+more: 2026-03-04 05:06:09 [14] ro@shop LOG: done
+
+id: h-opt-code
+kind: optional
+broken: ^%{LOGLEVEL:level} %{WORD:module} \(E%{INT:code}\) %{GREEDYDATA:message}$
+fixed: ^%{LOGLEVEL:level} %{WORD:module}(?: \(E%{INT:code}\))? %{GREEDYDATA:message}$
+line: INFO mixer pump started
+line: ERROR mixer (E17) pump stuck
+more: WARN valve (E2) slow
+
+id: h-order-printer
+kind: order
+broken: ^%{WORD:printer} %{DATE_EU:date} %{TIME:time} %{INT:pages}$
+fixed: ^%{DATE_EU:date} %{WORD:printer} %{TIME:time} %{INT:pages}$
+line: 14/03/2026 laser 10:00:00 12
+line: 15/03/2026 inkjet 10:30:00 1
+more: 16/03/2026 plotter 11:30:00 2
+
+id: h-order-uuid
+kind: order
+broken: ^%{UUID:job} %{LOGLEVEL:level} %{GREEDYDATA:message}$
+fixed: ^%{LOGLEVEL:level} %{UUID:job} %{GREEDYDATA:message}$
+line: INFO 3f2b8c1e-4a5d-4e6f-8a9b-0c1d2e3f4a5b queued
+line: WARN 9d8c7b6a-1f2e-4d3c-9b8a-7f6e5d4c3b2a retrying
+more: INFO 11111111-1f2e-4d3c-9b8a-7f6e5d4c3b2a done
+
+id: h-order-kv
+kind: order
+broken: ^%{IP:src} -> %{WORD:proto} %{IP:dst}$
+fixed: ^%{WORD:proto} -> %{IP:src} %{IP:dst}$
+line: tcp -> 10.0.0.1 10.0.0.2
+line: udp -> 10.0.0.3 10.0.0.4
+more: icmp -> 10.1.0.3 10.1.0.4
+
+id: h-type-integer
+kind: type
+broken: ^%{WORD:table} %{INT:rows:integer} %{NUMBER:seconds:float}$
+fixed: ^%{WORD:table} %{INT:rows:int} %{NUMBER:seconds:float}$
+line: users 15002 3.20
+line: orders 88 0.75
+
+id: h-type-double
+kind: type
+broken: ^temp %{NUMBER:celsius:double} humidity %{NUMBER:humidity:float}$
+fixed: ^temp %{NUMBER:celsius:float} humidity %{NUMBER:humidity:float}$
+line: temp 21.5 humidity 40.1
+line: temp 22.0 humidity 39.9
+
+id: h-type-string
+kind: type
+broken: ^%{WORD:queue} depth=%{INT:depth:long} %{WORD:state}$
+fixed: ^%{WORD:queue} depth=%{INT:depth:int} %{WORD:state}$
+line: mail depth=12 ok
+line: jobs depth=901 full

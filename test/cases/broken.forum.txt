@@ -1,0 +1,55 @@
+id: 194038-pid-brackets
+kind: escape
+broken: %{SYSLOGTIMESTAMP:date} %{SYSLOGHOST:host} %{DATA:program}(?:[%{POSINT:pid}])?: %{GREEDYDATA:smt}: %{GREEDYDATA:smt2} for user %{USER:user}
+fixed: %{SYSLOGTIMESTAMP:date} %{SYSLOGHOST:host} %{DATA:program}(?:\[%{POSINT:pid}\])?: %{GREEDYDATA:smt}: %{GREEDYDATA:smt2} for user %{USER:user}
+line: Mar  4 05:06:07 web-1 CRON[2211]: pam_unix(cron:session): session closed for user ann
+more: Mar 14 15:06:07 db-2 CRON[90]: pam_unix(cron:session): session opened for user bob
+
+id: 64032-date-and-level-brackets
+kind: escape
+broken: (?m)[%{HTTPDATE:msg_timestamp}] [%{LOGLEVEL:log_level}] %{GREEDYDATA:log_message}
+fixed: (?m)\[%{HTTPDATE:msg_timestamp}\] \[%{LOGLEVEL:log_level}\] %{GREEDYDATA:log_message}
+line: [04/Mar/2026:05:06:07 +0000] [ERROR] cache is full
+more: [14/Mar/2026:15:06:07 +0000] [info] cache is empty again
+
+id: 89989-thread-brackets
+kind: escape
+broken: %{TIMESTAMP_ISO8601:logtimestamp}%{SPACE}[%{WORD:threadID}]%{SPACE}%{LOGLEVEL:loglevel}:%{SPACE}%{GREEDYDATA:task}
+fixed: %{TIMESTAMP_ISO8601:logtimestamp}%{SPACE}\[%{WORD:threadID}\]%{SPACE}%{LOGLEVEL:loglevel}:%{SPACE}%{GREEDYDATA:task}
+line: 2026-03-04 05:06:07,123 [12] INFO: task started
+more: 2026-03-14 15:06:07,001 [7]  ERROR: task failed
+
+id: 203124-missing-bracket
+kind: text
+broken: %{TIMESTAMP_ISO8601:log_timestamp}\|%{GREEDYDATA:messagedata
+fixed: %{TIMESTAMP_ISO8601:log_timestamp}\|%{GREEDYDATA:messagedata}
+line: 2026-03-04 05:06:07.123|worker started
+more: 2026-03-14 15:06:07.001|worker stopped: ok
+
+id: 273047-app-brackets
+kind: escape
+broken: [%{TIMESTAMP_ISO8601:log-timestamp}] %{LOGLEVEL:log-level} %{GREEDYDATA:log-message}
+fixed: \[%{TIMESTAMP_ISO8601:log-timestamp}\] %{LOGLEVEL:log-level} %{GREEDYDATA:log-message}
+line: [2026-03-04T05:06:07,123] WARN queue is long
+more: [2026-03-14T15:06:07,001] INFO queue is short
+
+id: 95123-space-around
+kind: spacing
+broken: ^ %{IPORHOST:clientip} - %{USERNAME:user} %{HTTPDATE:timestamp} "%{WORD:method} %{NOTSPACE:request} %{NOTSPACE:httpversion} %{NUMBER:httpCode}  %{NUMBER:offset} "%{URI:url}" "%{GREEDYDATA:msgLeft}" $
+fixed: ^%{IPORHOST:clientip} - %{USERNAME:user} %{HTTPDATE:timestamp} "%{WORD:method} %{NOTSPACE:request} %{NOTSPACE:httpversion} %{NUMBER:httpCode} %{NUMBER:offset} "%{URI:url}" "%{GREEDYDATA:msgLeft}"$
+line: 192.0.2.4 - ann 04/Mar/2026:05:06:07 +1000 "GET /a/b.json?x=1 HTTP/1.1" 200 1337 "http://shop.example.org/c" "Mozilla/5.0 (X11)"
+more: 192.0.2.9 - bob 14/Mar/2026:15:06:07 +1000 "GET /z HTTP/1.1" 304 7 "http://www.example.org/" "curl/8.5.0"
+
+id: 230753-semicolon-type
+kind: type
+broken: ^%{IPORHOST:client_ip} "%{WORD:verb} %{DATA:request} HTTP/%{NUMBER:httpversion}" %{NUMBER:response} (?:%{NUMBER:bytes_sent;long}|-)$
+fixed: ^%{IPORHOST:client_ip} "%{WORD:verb} %{DATA:request} HTTP/%{NUMBER:httpversion}" %{NUMBER:response} (?:%{NUMBER:bytes_sent:int}|-)$
+line: 192.0.2.4 "GET /health HTTP/2.0" 200 7
+more: 192.0.2.9 "GET /health HTTP/2.0" 304 -
+
+id: 255996-spaces-and-logger
+kind: spacing
+broken: ^%{TIMESTAMP_ISO8601:timestamp} \[%{DATA:thread}\] %{LOGLEVEL:level} %{JAVACLASS:logger} %{GREEDYDATA:msg}$
+fixed: ^%{TIMESTAMP_ISO8601:timestamp}\s+\[%{DATA:thread}\]\s+%{LOGLEVEL:level}\s+%{JAVACLASS:logger}\s+%{GREEDYDATA:msg}$
+line: 2026-03-04 05:06:07.123  [main]  INFO   org.example.Boot   started
+more: 2026-03-14 15:06:07.001 [pool-1] ERROR  org.example.Boot stopped

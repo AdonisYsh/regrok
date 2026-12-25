@@ -1,0 +1,249 @@
+id: plan-uripath
+kind: name
+broken: ^%{IP:ip} - %{USER:u} \[%{HTTPDATE:t}\] "%{WORD:m} %{URIPATH:p}" %{INT:s}$
+fixed: ^%{IP:ip} - %{USER:u} \[%{HTTPDATE:t}\] "%{WORD:m} %{URIPATHPARAM:p}" %{INT:s}$
+line: 1.2.3.4 - bob [10/Oct/2000:13:55:36 -0700] "GET /a?b=1" 200
+
+id: plan-int
+kind: name
+broken: ^%{IP:ip} %{WORD:v} %{INT:ms}ms$
+fixed: ^%{IP:ip} %{WORD:v} %{NUMBER:ms}ms$
+line: 10.0.0.1 GET 12.5ms
+
+id: plan-hostname
+kind: name
+broken: ^%{WORD:host} %{LOGLEVEL:l} %{GREEDYDATA:m}$
+fixed: ^%{HOSTNAME:host} %{LOGLEVEL:l} %{GREEDYDATA:m}$
+line: web-01 INFO up
+
+id: plan-httpdate
+kind: name
+broken: ^%{TIMESTAMP_ISO8601:t} %{WORD:l}$
+fixed: ^%{HTTPDATE:t} %{WORD:l}$
+line: 10/Oct/2000:13:55:36 -0700 INFO
+
+id: syslog-date
+kind: name
+broken: ^%{TIMESTAMP_ISO8601:ts} %{HOSTNAME:host} %{WORD:app}: %{GREEDYDATA:msg}$
+fixed: ^%{SYSLOGTIMESTAMP:ts} %{HOSTNAME:host} %{WORD:app}: %{GREEDYDATA:msg}$
+line: Mar  4 05:06:07 db-2 kernel: eth0 up
+line: Dec 14 15:16:17 db-2 kernel: eth0 down
+
+id: ip-or-host
+kind: name
+broken: ^%{IP:client} %{WORD:method} %{NOTSPACE:path}$
+fixed: ^%{IPORHOST:client} %{WORD:method} %{NOTSPACE:path}$
+line: 10.1.1.1 GET /a
+line: proxy.example.com GET /b
+
+id: email-user
+kind: name
+broken: ^login %{WORD:user} from %{IP:ip}$
+fixed: ^login %{EMAILADDRESS:user} from %{IP:ip}$
+line: login ann@example.com from 10.0.0.9
+line: login bob.k@example.org from 10.0.0.8
+
+id: request-id
+kind: name
+broken: ^%{LOGLEVEL:level} \[%{WORD:request_id}\] %{GREEDYDATA:msg}$
+fixed: ^%{LOGLEVEL:level} \[%{UUID:request_id}\] %{GREEDYDATA:msg}$
+line: INFO [3f2b8c1e-4a5d-4e6f-8a9b-0c1d2e3f4a5b] started
+line: WARN [9d8c7b6a-1f2e-4d3c-9b8a-7f6e5d4c3b2a] slow
+
+id: order-id
+kind: name
+broken: ^order %{INT:order_id} %{WORD:state}$
+fixed: ^order %{NOTSPACE:order_id} %{WORD:state}$
+line: order A-1042/7 shipped
+line: order B-2201/1 packed
+
+id: misspelled
+kind: name
+broken: ^%{TIMESTAMP_ISO:ts} %{LOGLEVEL:level} %{GREEDYDATA:msg}$
+fixed: ^%{TIMESTAMP_ISO8601:ts} %{LOGLEVEL:level} %{GREEDYDATA:msg}$
+line: 2026-03-04T05:06:07Z INFO ready
+
+id: lower-case-name
+kind: name
+broken: ^%{ip:client} %{NUMBER:took}$
+fixed: ^%{IP:client} %{NUMBER:took}$
+line: 10.0.0.4 0.31
+
+id: file-path
+kind: name
+broken: ^%{WORD:action} %{WORD:file} %{INT:size}$
+fixed: ^%{WORD:action} %{UNIXPATH:file} %{INT:size}$
+line: read /var/lib/app/data.db 4096
+line: write /tmp/out_1.txt 12
+
+id: brackets-date
+kind: escape
+broken: ^[%{HTTPDATE:ts}] %{WORD:level} %{GREEDYDATA:msg}$
+fixed: ^\[%{HTTPDATE:ts}\] %{WORD:level} %{GREEDYDATA:msg}$
+line: [10/Oct/2026:13:55:36 +0530] warn low disk
+
+id: pipes
+kind: escape
+broken: ^%{TIMESTAMP_ISO8601:ts}|%{LOGLEVEL:level}|%{WORD:app}|%{GREEDYDATA:msg}$
+fixed: ^%{TIMESTAMP_ISO8601:ts}\|%{LOGLEVEL:level}\|%{WORD:app}\|%{GREEDYDATA:msg}$
+line: 2026-03-04 05:06:07|INFO|billing|invoice sent
+line: 2026-03-04 05:06:08|WARN|billing|retry
+
+id: parens
+kind: escape
+broken: ^%{WORD:job} (%{INT:id}) %{WORD:state}$
+fixed: ^%{WORD:job} \(%{INT:id}\) %{WORD:state}$
+line: backup (17) done
+line: import (9) failed
+
+id: question
+kind: escape
+broken: ^%{WORD:q}? %{WORD:answer}$
+fixed: ^%{WORD:q}\? %{WORD:answer}$
+line: ready? yes
+
+id: pid-brackets
+kind: escape
+broken: ^%{WORD:app}[%{POSINT:pid}]: %{GREEDYDATA:msg}$
+fixed: ^%{WORD:app}\[%{POSINT:pid}\]: %{GREEDYDATA:msg}$
+line: sshd[2453]: session opened
+line: cron[88]: job started
+
+id: one-bracket
+kind: escape
+broken: ^\[%{WORD:thread}] [%{LOGLEVEL:level}] %{GREEDYDATA:msg}$
+fixed: ^\[%{WORD:thread}] \[%{LOGLEVEL:level}\] %{GREEDYDATA:msg}$
+line: [main] [INFO] hello
+line: [worker] [ERROR] bye
+
+id: padded-level
+kind: spacing
+broken: ^%{TIMESTAMP_ISO8601:ts} %{LOGLEVEL:level} %{WORD:app}: %{GREEDYDATA:msg}$
+fixed: ^%{TIMESTAMP_ISO8601:ts} %{LOGLEVEL:level}\s+%{WORD:app}: %{GREEDYDATA:msg}$
+line: 2026-03-04T05:06:07Z INFO  api: up
+line: 2026-03-04T05:06:07Z ERROR api: down
+
+id: tabs
+kind: spacing
+broken: ^%{IP:ip} %{WORD:method} %{INT:status}$
+fixed: ^%{IP:ip}\s+%{WORD:method} %{INT:status}$
+line: 10.0.0.1	GET 200
+line: 10.0.0.2	PUT 201
+more: 10.0.0.3 GET 404
+
+id: columns
+kind: spacing
+broken: ^%{WORD:name} %{INT:size} %{WORD:state}$
+fixed: ^%{WORD:name}\s+%{INT:size}\s+%{WORD:state}$
+line: alpha     12  ok
+line: beta    1402  bad
+more: gamma  3 ok
+
+id: double-space-colon
+kind: spacing
+broken: ^%{LOGLEVEL:level}: %{WORD:app} %{INT:code}$
+fixed: ^%{LOGLEVEL:level}:\s+%{WORD:app} %{INT:code}$
+line: WARN:   api 12
+line: ERROR:  api 13
+more: INFO: web 200
+
+id: optional-pid
+kind: optional
+broken: ^%{SYSLOGTIMESTAMP:ts} %{HOSTNAME:host} %{WORD:app}\[%{POSINT:pid}\]: %{GREEDYDATA:msg}$
+fixed: ^%{SYSLOGTIMESTAMP:ts} %{HOSTNAME:host} %{WORD:app}(?:\[%{POSINT:pid}\])?: %{GREEDYDATA:msg}$
+line: Mar  4 05:06:07 web-1 kernel: link up
+line: Mar  4 05:06:08 web-1 sshd[44]: hello
+more: Mar  4 05:06:09 web-1 cron[7]: go
+
+id: optional-user
+kind: optional
+broken: ^%{IP:ip} %{WORD:method} user=%{WORD:user} %{INT:status}$
+fixed: ^%{IP:ip} %{WORD:method}(?: user=%{WORD:user})? %{INT:status}$
+line: 10.0.0.1 GET 200
+line: 10.0.0.1 GET user=ann 200
+more: 10.0.0.2 PUT 201
+
+id: optional-tail
+kind: optional
+broken: ^%{WORD:job} %{WORD:state} in %{INT:secs}s$
+fixed: ^%{WORD:job} %{WORD:state}(?: in %{INT:secs}s)?$
+line: backup started
+line: backup finished in 12s
+more: import finished in 3s
+
+id: optional-thread
+kind: optional
+broken: ^%{LOGLEVEL:level} \[%{WORD:thread}\] %{WORD:app}: %{GREEDYDATA:msg}$
+fixed: ^%{LOGLEVEL:level}(?: \[%{WORD:thread}\])? %{WORD:app}: %{GREEDYDATA:msg}$
+line: INFO api: ready
+line: INFO [main] api: ready
+more: WARN [t1] db: slow query
+
+id: order-level-ip
+kind: order
+broken: ^%{IP:ip} %{LOGLEVEL:level} %{GREEDYDATA:msg}$
+fixed: ^%{LOGLEVEL:level} %{IP:ip} %{GREEDYDATA:msg}$
+line: INFO 10.0.0.1 connected
+line: WARN 10.0.0.2 dropped
+
+id: order-date-level
+kind: order
+broken: ^%{LOGLEVEL:level} %{TIMESTAMP_ISO8601:ts} \[%{WORD:thread}\] %{GREEDYDATA:msg}$
+fixed: ^%{TIMESTAMP_ISO8601:ts} %{LOGLEVEL:level} \[%{WORD:thread}\] %{GREEDYDATA:msg}$
+line: 2026-03-04T05:06:07Z INFO [main] up
+line: 2026-03-04T05:06:08Z WARN [main] slow
+
+id: order-method-ip
+kind: order
+broken: ^%{WORD:method} %{IP:ip} %{INT:status}$
+fixed: ^%{IP:ip} %{WORD:method} %{INT:status}$
+line: 10.0.0.1 GET 200
+line: 10.0.0.2 POST 500
+
+id: order-bracket
+kind: order
+broken: ^\[%{WORD:app}\] \[%{IP:ip}\] %{GREEDYDATA:msg}$
+fixed: ^\[%{IP:ip}\] \[%{WORD:app}\] %{GREEDYDATA:msg}$
+line: [10.0.0.1] [api] up
+line: [10.0.0.2] [web] down
+
+id: type-integer
+kind: type
+broken: ^%{WORD:job} took %{INT:ms:integer}ms$
+fixed: ^%{WORD:job} took %{INT:ms:int}ms$
+line: backup took 120ms
+line: import took 9ms
+
+id: type-double
+kind: type
+broken: ^cpu %{NUMBER:load:double} %{WORD:state}$
+fixed: ^cpu %{NUMBER:load:float} %{WORD:state}$
+line: cpu 0.93 high
+line: cpu 0.10 low
+
+id: type-long
+kind: type
+broken: ^%{IP:ip} sent %{INT:bytes:long}$
+fixed: ^%{IP:ip} sent %{INT:bytes:int}$
+line: 10.0.0.1 sent 123456789
+
+id: type-number
+kind: type
+target: elasticsearch
+broken: ^%{IP:ip} %{INT:status:number} %{NUMBER:took:decimal}$
+fixed: ^%{IP:ip} %{INT:status:int} %{NUMBER:took:float}$
+line: 10.0.0.1 200 0.12
+
+id: wrong-separator
+kind: text
+broken: ^%{TIMESTAMP_ISO8601:ts} %{LOGLEVEL:level}: %{GREEDYDATA:msg}$
+fixed: ^%{TIMESTAMP_ISO8601:ts} %{LOGLEVEL:level} - %{GREEDYDATA:msg}$
+line: 2026-03-04T05:06:07Z INFO - ready
+line: 2026-03-04T05:06:08Z WARN - slow
+
+id: two-mistakes
+kind: name
+broken: ^[%{TIMESTAMP_ISO8601:ts}] %{WORD:host} %{LOGLEVEL:level} %{GREEDYDATA:msg}$
+fixed: ^\[%{TIMESTAMP_ISO8601:ts}\] %{HOSTNAME:host} %{LOGLEVEL:level} %{GREEDYDATA:msg}$
+line: [2026-03-04T05:06:07Z] web-01 INFO ready
+line: [2026-03-04T05:06:08Z] web-02 WARN slow

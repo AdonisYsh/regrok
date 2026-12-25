@@ -1,0 +1,355 @@
+== postgres
+> 2026-03-04 05:06:07.123 UTC [12345] LOG:  database system was shut down at 2026-03-04 04:55:00 UTC
+timestamp: 2026-03-04 05:06:07.123 UTC
+pid: 12345
+level: LOG
+message: database system was shut down at 2026-03-04 04:55:00 UTC
+> 2026-03-04 05:06:08.456 UTC [12346] app@inventory CONNECTION: authorization completed for user app
+timestamp: 2026-03-04 05:06:08.456 UTC
+pid: 12346
+user: app
+database: inventory
+level: CONNECTION
+message: authorization completed for user app
+> 2026-03-04 05:07:01.789 UTC [12347] web@orders LOG:  statement: SELECT * FROM orders WHERE id = 42
+timestamp: 2026-03-04 05:07:01.789 UTC
+pid: 12347
+user: web
+database: orders
+level: LOG
+message: statement: SELECT * FROM orders WHERE id = 42
+> 2026-03-04 05:07:12.012 UTC [12348] app@inventory WARNING:  relation "temp_table" does not exist
+timestamp: 2026-03-04 05:07:12.012 UTC
+pid: 12348
+user: app
+database: inventory
+level: WARNING
+message: relation "temp_table" does not exist
+> 2026-03-04 05:08:22.345 UTC [12349] admin@analytics LOG:  checkpoint complete: wrote 1024 buffers
+timestamp: 2026-03-04 05:08:22.345 UTC
+pid: 12349
+user: admin
+database: analytics
+level: LOG
+message: checkpoint complete: wrote 1024 buffers
+> 2026-03-04 05:09:33.678 UTC [12350] web@orders ERROR:  deadlock detected
+timestamp: 2026-03-04 05:09:33.678 UTC
+pid: 12350
+user: web
+database: orders
+level: ERROR
+message: deadlock detected
+
+== haproxy-like
+> 192.0.2.10:48210 [04/Mar/2026:05:06:07.123 UTC] frontend-https backend-web1 200 3456 GET /api/v1/users HTTP/1.1
+client: 192.0.2.10
+client_port: 48210
+timestamp: 04/Mar/2026:05:06:07.123 UTC
+frontend: frontend-https
+backend: backend-web1
+status: 200
+bytes_sent: 3456
+method: GET
+path: /api/v1/users
+protocol: HTTP/1.1
+> 198.51.100.22:51932 [04/Mar/2026:05:06:09.456 UTC] frontend-https backend-web2 503 0 POST /api/v1/orders HTTP/1.1
+client: 198.51.100.22
+client_port: 51932
+timestamp: 04/Mar/2026:05:06:09.456 UTC
+frontend: frontend-https
+backend: backend-web2
+status: 503
+bytes_sent: 0
+method: POST
+path: /api/v1/orders
+protocol: HTTP/1.1
+> 203.0.113.5:60010 [04/Mar/2026:05:07:01.789 UTC] frontend-http backend-cache 301 278 GET /static/logo.png HTTP/1.1
+client: 203.0.113.5
+client_port: 60010
+timestamp: 04/Mar/2026:05:07:01.789 UTC
+frontend: frontend-http
+backend: backend-cache
+status: 301
+bytes_sent: 278
+method: GET
+path: /static/logo.png
+protocol: HTTP/1.1
+> 10.10.0.4:39876 [04/Mar/2026:05:07:12.012 UTC] frontend-https backend-web1 429 128 PUT /api/v1/uploads HTTP/1.1
+client: 10.10.0.4
+client_port: 39876
+timestamp: 04/Mar/2026:05:07:12.012 UTC
+frontend: frontend-https
+backend: backend-web1
+status: 429
+bytes_sent: 128
+method: PUT
+path: /api/v1/uploads
+protocol: HTTP/1.1
+> 192.0.2.55:44100 [04/Mar/2026:05:08:22.345 UTC] frontend-http backend-api 200 15672 DELETE /api/v1/session HTTP/1.1
+client: 192.0.2.55
+client_port: 44100
+timestamp: 04/Mar/2026:05:08:22.345 UTC
+frontend: frontend-http
+backend: backend-api
+status: 200
+bytes_sent: 15672
+method: DELETE
+path: /api/v1/session
+protocol: HTTP/1.1
+> 198.51.100.99:55321 [04/Mar/2026:05:09:33.678 UTC] frontend-https backend-web2 200 892 GET /healthz HTTP/1.1
+client: 198.51.100.99
+client_port: 55321
+timestamp: 04/Mar/2026:05:09:33.678 UTC
+frontend: frontend-https
+backend: backend-web2
+status: 200
+bytes_sent: 892
+method: GET
+path: /healthz
+protocol: HTTP/1.1
+
+== firewall
+> Mar  4 05:06:07 fw01.example.com kernel: ACTION=ACCEPT SRC=192.0.2.10 DST=10.0.0.5 PROTO=tcp SPT=48210 DPT=443
+action: ACCEPT
+src: 192.0.2.10
+dst: 10.0.0.5
+proto: tcp
+sport: 48210
+dport: 443
+> Mar  4 05:06:09 fw01.example.com kernel: ACTION=DENY SRC=203.0.113.5 DST=10.0.0.5 PROTO=tcp SPT=60010 DPT=22
+action: DENY
+src: 203.0.113.5
+dst: 10.0.0.5
+proto: tcp
+sport: 60010
+dport: 22
+> Mar  4 05:07:01 fw01.example.com kernel: ACTION=ACCEPT SRC=198.51.100.22 DST=10.0.0.8 PROTO=udp SPT=51932 DPT=53
+action: ACCEPT
+src: 198.51.100.22
+dst: 10.0.0.8
+proto: udp
+sport: 51932
+dport: 53
+> Mar  4 05:07:12 fw02.example.com kernel: ACTION=DROP SRC=203.0.113.99 DST=192.0.2.1 PROTO=icmp SPT=0 DPT=0
+action: DROP
+src: 203.0.113.99
+dst: 192.0.2.1
+proto: icmp
+sport: 0
+dport: 0
+> Mar  4 05:08:22 fw02.example.com kernel: ACTION=ACCEPT SRC=10.10.0.4 DST=198.51.100.50 PROTO=tcp SPT=39876 DPT=8443
+action: ACCEPT
+src: 10.10.0.4
+dst: 198.51.100.50
+proto: tcp
+sport: 39876
+dport: 8443
+> Mar  4 05:09:33 fw01.example.com kernel: ACTION=DENY SRC=192.0.2.55 DST=10.0.0.5 PROTO=udp SPT=44100 DPT=161
+action: DENY
+src: 192.0.2.55
+dst: 10.0.0.5
+proto: udp
+sport: 44100
+dport: 161
+
+== csv-payments
+> 2026-03-04T05:06:07.123Z,txn-00417,cust-8821,49.99,USD,settled
+timestamp: 2026-03-04T05:06:07.123Z
+transaction_id: txn-00417
+customer_id: cust-8821
+amount: 49.99
+currency: USD
+status: settled
+> 2026-03-04T05:06:09.456Z,txn-00418,cust-3302,1200.00,EUR,pending
+timestamp: 2026-03-04T05:06:09.456Z
+transaction_id: txn-00418
+customer_id: cust-3302
+amount: 1200.00
+currency: EUR
+status: pending
+> 2026-03-04T05:07:01.789Z,txn-00419,cust-8821,5.50,USD,failed
+timestamp: 2026-03-04T05:07:01.789Z
+transaction_id: txn-00419
+customer_id: cust-8821
+amount: 5.50
+currency: USD
+status: failed
+> 2026-03-04T05:07:12.012Z,txn-00420,cust-1145,890.00,GBP,settled
+timestamp: 2026-03-04T05:07:12.012Z
+transaction_id: txn-00420
+customer_id: cust-1145
+amount: 890.00
+currency: GBP
+status: settled
+> 2026-03-04T05:08:22.345Z,txn-00421,cust-6607,250.00,JPY,refunded
+timestamp: 2026-03-04T05:08:22.345Z
+transaction_id: txn-00421
+customer_id: cust-6607
+amount: 250.00
+currency: JPY
+status: refunded
+> 2026-03-04T05:09:33.678Z,txn-00422,cust-3302,72.30,EUR,settled
+timestamp: 2026-03-04T05:09:33.678Z
+transaction_id: txn-00422
+customer_id: cust-3302
+amount: 72.30
+currency: EUR
+status: settled
+
+== semicolon-sensor
+> 2026-03-04T05:06:07.123;sensor-A17;22.4;58;ok
+timestamp: 2026-03-04T05:06:07.123
+sensor_id: sensor-A17
+temperature: 22.4
+humidity: 58
+state: ok
+> 2026-03-04T05:06:09.456;sensor-B03;-5.1;92;warning
+timestamp: 2026-03-04T05:06:09.456
+sensor_id: sensor-B03
+temperature: -5.1
+humidity: 92
+state: warning
+> 2026-03-04T05:07:01.789;sensor-C42;31.7;41;ok
+timestamp: 2026-03-04T05:07:01.789
+sensor_id: sensor-C42
+temperature: 31.7
+humidity: 41
+state: ok
+> 2026-03-04T05:07:12.012;sensor-A17;22.6;57;ok
+timestamp: 2026-03-04T05:07:12.012
+sensor_id: sensor-A17
+temperature: 22.6
+humidity: 57
+state: ok
+> 2026-03-04T05:08:22.345;sensor-D09;0.3;99;critical
+timestamp: 2026-03-04T05:08:22.345
+sensor_id: sensor-D09
+temperature: 0.3
+humidity: 99
+state: critical
+> 2026-03-04T05:09:33.678;sensor-B03;18.9;65;ok
+timestamp: 2026-03-04T05:09:33.678
+sensor_id: sensor-B03
+temperature: 18.9
+humidity: 65
+state: ok
+
+== klog
+> I0304 05:06:07.123456       1 controller.go:88] Starting worker pool with 4 threads
+level: I
+timestamp: 0304 05:06:07.123456
+thread: 1
+source_file: controller.go
+source_line: 88
+message: Starting worker pool with 4 threads
+> E0304 05:06:09.456789       3 reconciler.go:202] Failed to sync resource batch-7f3a
+level: E
+timestamp: 0304 05:06:09.456789
+thread: 3
+source_file: reconciler.go
+source_line: 202
+message: Failed to sync resource batch-7f3a
+> W0304 05:07:01.789012       1 leaderelection.go:145] Leader election renewed after 2s delay
+level: W
+timestamp: 0304 05:07:01.789012
+thread: 1
+source_file: leaderelection.go
+source_line: 145
+message: Leader election renewed after 2s delay
+> I0304 05:07:12.012345       5 endpoint_controller.go:56] Updated endpoint slice for service default/web-frontend
+level: I
+timestamp: 0304 05:07:12.012345
+thread: 5
+source_file: endpoint_controller.go
+source_line: 56
+message: Updated endpoint slice for service default/web-frontend
+> I0304 05:08:22.345678       1 gc_controller.go:310] Garbage collected 12 orphaned resources
+level: I
+timestamp: 0304 05:08:22.345678
+thread: 1
+source_file: gc_controller.go
+source_line: 310
+message: Garbage collected 12 orphaned resources
+> E0304 05:09:33.678901       3 webhook.go:77] Admission webhook timed out after 500ms
+level: E
+timestamp: 0304 05:09:33.678901
+thread: 3
+source_file: webhook.go
+source_line: 77
+message: Admission webhook timed out after 500ms
+
+== python-app
+> 2026-03-04 05:06:07,123 - auth.middleware - INFO - Successful login for user jdoe from 192.0.2.10
+timestamp: 2026-03-04 05:06:07,123
+logger: auth.middleware
+level: INFO
+message: Successful login for user jdoe from 192.0.2.10
+> 2026-03-04 05:06:09,456 - orders.handlers - ERROR - Payment gateway returned 502 for order ord-5521
+timestamp: 2026-03-04 05:06:09,456
+logger: orders.handlers
+level: ERROR
+message: Payment gateway returned 502 for order ord-5521
+> 2026-03-04 05:07:01,789 - cache.redis - WARNING - Connection pool exhausted, retrying in 2s
+timestamp: 2026-03-04 05:07:01,789
+logger: cache.redis
+level: WARNING
+message: Connection pool exhausted, retrying in 2s
+> 2026-03-04 05:07:12,012 - inventory.sync - INFO - Synced 342 SKUs from upstream catalog
+timestamp: 2026-03-04 05:07:12,012
+logger: inventory.sync
+level: INFO
+message: Synced 342 SKUs from upstream catalog
+> 2026-03-04 05:08:22,345 - search.indexer - DEBUG - Reindexing shard 3 took 1200ms
+timestamp: 2026-03-04 05:08:22,345
+logger: search.indexer
+level: DEBUG
+message: Reindexing shard 3 took 1200ms
+> 2026-03-04 05:09:33,678 - notifications.email - CRITICAL - SMTP relay refused connection from 198.51.100.22
+timestamp: 2026-03-04 05:09:33,678
+logger: notifications.email
+level: CRITICAL
+message: SMTP relay refused connection from 198.51.100.22
+
+== mail-server
+> Mar  4 05:06:07 mail01.example.com postfix/smtp[2001]: ABCD123: to=user@example.com, relay=mx.example.com[192.0.2.50]:25, delay=0.3, status=sent
+syslog_timestamp: Mar  4 05:06:07
+host: mail01.example.com
+program: postfix/smtp
+pid: 2001
+queue_id: ABCD123
+message: to=user@example.com, relay=mx.example.com[192.0.2.50]:25, delay=0.3, status=sent
+> Mar  4 05:06:09 mail01.example.com postfix/smtp[2002]: EFGH456: to=admin@example.com, relay=10.0.0.5:587, delay=1.1, status=deferred
+syslog_timestamp: Mar  4 05:06:09
+host: mail01.example.com
+program: postfix/smtp
+pid: 2002
+queue_id: EFGH456
+message: to=admin@example.com, relay=10.0.0.5:587, delay=1.1, status=deferred
+> Mar  4 05:07:01 mail02.example.com dovecot:lda[3001]: IJKL789: saved 4096 bytes to INBOX
+syslog_timestamp: Mar  4 05:07:01
+host: mail02.example.com
+program: dovecot:lda
+pid: 3001
+queue_id: IJKL789
+message: saved 4096 bytes to INBOX
+> Mar  4 05:07:12 mail01.example.com postfix/smtpd[2003]: MNOP012: connect from unknown[203.0.113.5]
+syslog_timestamp: Mar  4 05:07:12
+host: mail01.example.com
+program: postfix/smtpd
+pid: 2003
+queue_id: MNOP012
+message: connect from unknown[203.0.113.5]
+> Mar  4 05:08:22 mail02.example.com postfix/smtp[3002]: QRST345: to=noreply@example.com, relay=198.51.100.10:25, delay=0.05, status=bounced
+syslog_timestamp: Mar  4 05:08:22
+host: mail02.example.com
+program: postfix/smtp
+pid: 3002
+queue_id: QRST345
+message: to=noreply@example.com, relay=198.51.100.10:25, delay=0.05, status=bounced
+> Mar  4 05:09:33 mail01.example.com postfix/smtp[2004]: UVWX678: to=support@example.com, relay=mx2.example.com[10.10.0.4]:25, delay=2.7, status=sent
+syslog_timestamp: Mar  4 05:09:33
+host: mail01.example.com
+program: postfix/smtp
+pid: 2004
+queue_id: UVWX678
+message: to=support@example.com, relay=mx2.example.com[10.10.0.4]:25, delay=2.7, status=sent
